@@ -24,6 +24,22 @@
     <Version>1.0.0</Version>
   </PropertyGroup>
 
+  <!--
+    发布版别把编译机的目录带出去。
+    实测：不加下面这些，`PsuUpload.dll` 的 CodeView 段里会嵌着编译本机
+    的 pdb 绝对路径 —— 等于把「在哪个盘的哪个目录编的」一起发出去了。
+    三个开关各管一段：
+      DebugType/DebugSymbols  → 不生成 pdb
+      PathMap                 → Roslyn 仍会写路径，这个才是重写它的开关
+    Debug 构建不动，本地照常调试。
+  -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=/src</PathMap>
+  </PropertyGroup>
+
   <!-- 游戏目录：命令行属性 > 环境变量 > 报错（不猜，猜错了会链到别的游戏的 dll） -->
   <PropertyGroup Condition="'$(GameDir)' == ''">
     <GameDir Condition="'$(PROBABLY_STOLEN_DIR)' != ''">$(PROBABLY_STOLEN_DIR)</GameDir>

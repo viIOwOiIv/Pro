@@ -4,7 +4,7 @@
 
 配套模组：[工坊上传桥](https://steamcommunity.com/sharedfiles/filedetails/?id=3851735165)（创意工坊）
 
-**下载**：[Releases](https://github.com/viIOwOiIv/Pro/releases/latest) 页里有 `PsuUpload-slim.zip` 和 `PsuUpload-single.exe` 两个包，功能完全一样，挑一个下。源码就在这个仓库里，自己编译也行（见 [BUILD.md](BUILD.md)）。
+**下载**：[Releases](https://github.com/viIOwOiIv/PsuUpload/releases/latest) 页里有 `PsuUpload-slim.zip` 和 `PsuUpload-single.exe` 两个包，功能完全一样，挑一个下。源码就在这个仓库里，自己编译也行（见 [BUILD.md](BUILD.md)）。
 
 ---
 
@@ -283,7 +283,7 @@ VALIDATE OK（未联 Steam）
 
 ## 许可
 
-MIT。源码在 [GitHub](https://github.com/viIOwOiIv/Pro)。
+MIT。源码在 [GitHub](https://github.com/viIOwOiIv/PsuUpload)。
 
 用的第三方库：[Steamworks.NET](https://github.com/rlabrecque/Steamworks.NET)（MIT）。
 
