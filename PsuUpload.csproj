@@ -1,0 +1,69 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    编译前先告诉它游戏在哪儿：
+      dotnet build -c Release -p:GameDir="<Steam库>\steamapps\common\Probably Stolen"
+    或者设环境变量 PROBABLY_STOLEN_DIR 也行。
+
+    为什么要游戏目录：唯一的第三方依赖 com.rlabrecque.steamworks.net.dll
+    是随游戏发布的，不从 NuGet 拿。这样版本一定和游戏本体对得上。
+  -->
+  <PropertyGroup>
+    <!-- WinExe：双击 / 开机自启时不弹黑框。命令行启动时由 Main 里的 ConsoleAttach 附回父控制台。 -->
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <AssemblyName>PsuUpload</AssemblyName>
+    <RootNamespace>PsuUpload</RootNamespace>
+    <Nullable>disable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>CS0162;CS0219;CS0414;CA1416;CS0649</NoWarn>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <!-- 游戏目录：命令行属性 > 环境变量 > 报错（不猜，猜错了会链到别的游戏的 dll） -->
+  <PropertyGroup Condition="'$(GameDir)' == ''">
+    <GameDir Condition="'$(PROBABLY_STOLEN_DIR)' != ''">$(PROBABLY_STOLEN_DIR)</GameDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(GameDir)' == ''">
+    <GameDir>__NOT_SET__</GameDir>
+  </PropertyGroup>
+
+  <Target Name="CheckGameDir" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(GameDir)' == '__NOT_SET__'"
+           Text="没有指定游戏目录。请加 -p:GameDir=&quot;&lt;Steam库&gt;\steamapps\common\Probably Stolen&quot;，或设环境变量 PROBABLY_STOLEN_DIR。" />
+    <Error Condition="!Exists('$(GameDir)\Probably Stolen_Data\Managed\com.rlabrecque.steamworks.net.dll')"
+           Text="在 $(GameDir) 下找不到 Probably Stolen_Data\Managed\com.rlabrecque.steamworks.net.dll。GameDir 可能指错了。" />
+  </Target>
+
+  <ItemGroup>
+    <Compile Include="src\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.IO.Pipes.AccessControl" Version="5.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="com.rlabrecque.steamworks.net">
+      <HintPath>$(GameDir)\Probably Stolen_Data\Managed\com.rlabrecque.steamworks.net.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!--
+    Steamworks.NET 引用了 UnityEngine.CoreModule，编译时会把它和 SharedInternalsModule
+    一起复制到输出目录（1.2 MB + 30 KB）。这个项目一行 Unity 代码都没有，实测删掉后
+    validate 和 serve 两种模式全都正常。这里直接从「要复制到输出」的清单里摘掉，
+    省得每次发布完还要手动删。
+  -->
+  <Target Name="DropUnityEngineDeps" AfterTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)"
+                               Condition="'%(Filename)' == 'UnityEngine.CoreModule' Or '%(Filename)' == 'UnityEngine.SharedInternalsModule'" />
+    </ItemGroup>
+  </Target>
+</Project>
