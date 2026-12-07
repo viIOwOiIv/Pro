@@ -1,0 +1,24 @@
+# 构建产物
+bin/
+obj/
+publish*/
+*.user
+*.suo
+.vs/
+.idea/
+
+# 不从本仓库分发 Valve 的文件
+steam_api64.dll
+steam_api64.*.dll
+
+# 本地试跑留下的东西
+staging/
+history.txt
+*.log
+o.txt
+e.txt
+serve-out.txt
+serve-err.txt
+
+# 文档草稿
+tmp/
